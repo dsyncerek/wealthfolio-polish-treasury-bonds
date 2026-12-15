@@ -1,95 +1,188 @@
-# Obligacje skarbowe — Wealthfolio addon
+# Polish Treasury Bonds for Wealthfolio
 
-Daily prices for Polish retail treasury bonds (**EDO, COI, ROS, ROD, TOS**) in
-[Wealthfolio](https://wealthfolio.app). The addon computes the value of each bond with accrued
-interest, exactly as the issue letter (_list emisyjny_) defines it, and stores it as a manual
-quote. It runs every time Wealthfolio starts, so valuations stay current without any scripts.
+[![CI](https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/actions/workflows/ci.yml/badge.svg)](https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/dsyncerek/wealthfolio-polish-treasury-bonds)](https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Wealthfolio 3.13+](https://img.shields.io/badge/Wealthfolio-3.13%2B-informational)
 
-_Polski opis poniżej._
+Daily prices of Polish retail treasury bonds (**EDO, COI, ROS, ROD, TOS**) in
+[Wealthfolio](https://wealthfolio.app). There is no market price for these bonds, so the addon
+calculates the value of each bond with accrued interest, as the issue letter (_list emisyjny_)
+defines it, and saves it as a manual quote. It runs every time Wealthfolio starts.
 
-## How it works
+🇵🇱 [Polska wersja](README.pl.md)
 
-- **Finds your bonds** in all active accounts. The series is read from the asset name or symbol
-  (`EDO0336`, `EDO-0336`, `COI-240330`, …); the purchase day comes from the buy transaction.
-- **Values them** with the rules of the issue letter: interest accrues linearly in each annual
-  period (N · r · days / days-in-period, rounded to the grosz); EDO, ROS, ROD and TOS capitalise
-  yearly; COI pays a coupon and returns to 100 zł at every anniversary. From year 2 the rate of
-  inflation-linked bonds is the CPI y/y published by GUS in the month before the period starts
-  (floored at 0) plus the series margin.
-- **Writes the missing days** (from the day after the last manual quote up to today) as `MANUAL`
-  quotes, in the same format Wealthfolio uses when you enter a price by hand.
-- **Reminds you about COI coupons**, which you record yourself as an `INTEREST` activity with
-  the amount actually paid (net of tax outside IKE/IKZE).
+## Features
 
-The first-year rate and margin of every series maturing in 2020 or later (618 series) are bundled
-with the addon. They
-come from the issue letters published at [obligacjeskarbowe.pl](https://www.obligacjeskarbowe.pl).
-Inflation is downloaded from [stat.gov.pl](https://stat.gov.pl), the only network host the addon
-uses. GUS renames the CSV with every release, so the addon reads the current link from the GUS page.
+- **Daily valuation** of EDO, COI, ROS, ROD and TOS, accurate to the grosz.
+- **Automatic**: missing days are written when Wealthfolio starts. No scripts, no cron.
+- **Inflation from GUS**: CPI is downloaded from Statistics Poland (stat.gov.pl) and cached.
+- **Bundled bond terms**: first-year rate and margin of all 618 series maturing in 2020 or later.
+- **COI coupon reminders**, so you record each coupon payment as interest.
+- **Addon page**: correct a series or purchase day, check the stored quotes against the
+  calculation and overwrite the ones that differ, enter CPI or a new series by hand.
+- **English and Polish** interface.
 
-## One asset per purchase day
+## Requirements
 
-The value of a bond depends on the day it was bought, but Wealthfolio keeps one price per asset
-per day. **Each purchase day must therefore be a separate asset**, e.g. `EDO-020336` and
-`EDO-160336` for EDO0336 bought on 2 and 16 March 2026. Several purchases on the same day can share
-one asset. If an asset has buys on different days, the addon reports it and does not price it.
+- Wealthfolio **3.13** or newer.
+- Bonds held as assets in **PLN**, one asset per purchase day (see below).
 
-Any naming works as long as the series can be recognised; otherwise set the series and purchase
-day by hand on the addon page.
+## Installation
 
-## The addon page
+1. Download `wealthfolio-polish-treasury-bonds-addon-<version>.zip` from the
+   [latest release](https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/releases/latest).
+2. In Wealthfolio, open **Settings → Addons** and install the zip file.
+3. Approve the permissions and network access to `stat.gov.pl` (see
+   [Permissions and privacy](#permissions-and-privacy)).
 
-_Obligacje skarbowe_ in the sidebar shows every bond with its series, purchase day, maturity,
-today's price and last stored quote, and lets you:
+To update the addon, install the zip of a newer release the same way. Your settings are kept.
 
-- correct the series or purchase day, or switch an asset off;
-- refresh prices now;
-- check all stored manual quotes against the computed values and overwrite the ones that differ;
-- enter CPI by hand when GUS has not published it yet, and add a series newer than the bundled
-  table;
+## Setting up your bonds
+
+The value of a bond depends on the day it was bought, but Wealthfolio keeps one price per asset per
+day. **Each purchase day must therefore be a separate asset.** Several purchases on the same day
+can share one asset.
+
+1. Create the asset with a name or symbol that contains the series, for example:
+
+   | Name or symbol         | Recognised as                                |
+   | ---------------------- | -------------------------------------------- |
+   | `EDO0336`, `EDO-0336`  | EDO maturing in March 2036                   |
+   | `EDO-160336`           | EDO0336 bought on the 16th of the sale month |
+   | `COI-240330`           | COI0330 bought on the 24th                   |
+   | `EDO0336 (2026-03-16)` | EDO0336 bought on 16 March 2026              |
+
+2. Set the asset currency to **PLN** and its pricing to **manual**, so Wealthfolio does not look
+   for a market price elsewhere.
+3. Record the purchase as a **Buy** of _n_ bonds at **100 PLN**. The purchase day is read from
+   that transaction.
+
+If the series cannot be recognised, set it on the addon page. Assets that Wealthfolio classifies
+as bonds are listed there even without a recognisable name.
+
+## Using the addon
+
+**At startup** (5 seconds after Wealthfolio opens) the addon writes the quotes missing since the
+last stored one, up to today or the day before maturity. A notification tells you how many quotes
+were saved, and whether a COI coupon is due or something needs your attention.
+
+**The addon page** (_Treasury bonds_ in the sidebar) lists every bond with its series, purchase
+day, maturity, last quote and status. There you can:
+
+- correct the series or purchase day, or turn an asset off;
+- **Refresh quotes** now (this also downloads inflation from GUS again);
+- **Check stored quotes** against the calculation and overwrite the ones that differ;
+- enter inflation by hand when GUS has not published it yet;
+- add a series newer than the bundled table (first-year rate and margin from its issue letter);
 - mark COI coupons as recorded.
 
-## Install
+## How the price is calculated
 
-Download the zip from the [releases](https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/releases) and install it in Wealthfolio under
-_Settings → Addons_. Wealthfolio 3.13 or newer is required. When installing, approve the
-permissions (accounts, holdings, asset profile, quotes) and network access to `stat.gov.pl`.
+The rules follow the issue letters published at
+[obligacjeskarbowe.pl](https://www.obligacjeskarbowe.pl):
 
-## Develop
+| Bond | Term     | Interest from year 2 | Interest each year   |
+| ---- | -------- | -------------------- | -------------------- |
+| TOS  | 3 years  | fixed rate           | capitalised          |
+| COI  | 4 years  | inflation + margin   | paid out as a coupon |
+| ROS  | 6 years  | inflation + margin   | capitalised          |
+| EDO  | 10 years | inflation + margin   | capitalised          |
+| ROD  | 12 years | inflation + margin   | capitalised          |
+
+- Within each annual period interest accrues linearly: `N × r × days / days in period`, rounded to
+  the grosz. `N` is 100 PLN for COI and the capitalised value for the others.
+- The first year has the fixed rate of the series. From year 2, the rate is the y/y CPI published
+  by GUS in the month before the period starts (the CPI for "period start − 2 months"), floored at
+  0, plus the series margin.
+- COI returns to 100 PLN at every anniversary, because the interest is paid out.
+
+The unit tests check the calculation against reference values.
+
+## Permissions and privacy
+
+| Permission                  | Used for                                           |
+| --------------------------- | -------------------------------------------------- |
+| Accounts: read              | find the accounts that hold bonds                  |
+| Portfolio: holdings         | read bond positions and their purchase days        |
+| Assets: profile             | check whether an unrecognised asset is a bond      |
+| Quotes: read and write      | read stored manual prices and save the daily value |
+| Network: `stat.gov.pl` only | download the monthly CPI file from GUS             |
+
+The addon sends nothing about your portfolio anywhere. The only network requests are downloads
+from stat.gov.pl (the GUS page and its CPI file), normally at most once every 12 hours.
+
+## Language
+
+The interface follows Wealthfolio's language setting. The addon is translated into English and
+Polish; other languages fall back to English. Wealthfolio has no Polish interface yet, so for now
+the addon shows English, and switches to Polish once Wealthfolio offers it.
+
+## Limitations
+
+- Early redemption fees and taxes are not modelled. The price is the bond's value with accrued
+  interest, not the amount paid out on early redemption.
+- COI coupons are not recorded automatically. Record each one yourself as an **Interest**
+  activity with the amount that reached your account.
+- Series newer than the bundled table need their terms entered once on the addon page.
+
+## Troubleshooting
+
+| Message                        | What to do                                                     |
+| ------------------------------ | -------------------------------------------------------------- |
+| _Several purchase days_        | Split the asset: one asset per purchase day.                   |
+| _Series not recognised_        | Enter the series on the addon page, e.g. `EDO0336`.            |
+| _No purchase day_              | Record a Buy, or enter the purchase day on the addon page.     |
+| _Unknown series_               | Add its first-year rate and margin under _New series_.         |
+| _No GUS inflation for YYYY-MM_ | GUS has not published it yet: enter it by hand, or wait a day. |
+| _GUS: HTTP …_                  | stat.gov.pl was unreachable. The next start tries again.       |
+
+## Development
 
 ```bash
 pnpm install
-pnpm test        # unit tests, including reference prices
+pnpm test          # unit tests, including reference prices
 pnpm type-check
-pnpm format      # Prettier (CI runs format:check)
-pnpm bundle      # dist/<name>-<version>.zip
-pnpm dev:server  # live reload into a running Wealthfolio (see the Wealthfolio addon docs)
+pnpm format        # Prettier (CI runs format:check)
+pnpm bundle        # dist/<name>-<version>.zip
+pnpm dev:server    # live reload into a running Wealthfolio (see the Wealthfolio addon docs)
 ```
 
-`scripts/fetch-series.py` rebuilds `src/data/series.json` from the issue letters (macOS only,
-it reads the PDFs with PDFKit).
+```
+src/
+  addon.tsx          entry point: route, sidebar item, startup sync
+  pages/BondsPage.tsx
+  lib/bond.ts        valuation rules
+  lib/cpi.ts         GUS CPI download and parsing
+  lib/detect.ts      series and purchase day detection
+  lib/sync.ts        scanning positions and writing quotes
+  lib/store.ts       addon settings and caches
+  lib/i18n.ts        translations and formatting
+  locales/           en.json, pl.json
+  data/series.json   first-year rates and margins
+scripts/fetch-series.py
+```
 
-Limitations: early redemption fees and taxes are not modelled. The price is the bond's value with
-accrued interest, not the amount paid out on early redemption.
+`scripts/fetch-series.py` rebuilds `src/data/series.json` from the issue letters (macOS only: it
+reads the PDFs with PDFKit).
 
----
+**Translations** live in `src/locales/<language>.json`. To add a language, copy `en.json`,
+translate it and add it to `bundles` in `src/lib/i18n.ts`. A test checks that every language has
+the same keys and placeholders as English.
 
-## Po polsku
+### Releasing
 
-Dodatek do Wealthfolio, który codziennie zapisuje wartość obligacji skarbowych (EDO, COI, ROS,
-ROD, TOS) z narosłymi odsetkami, liczoną według listu emisyjnego. Działa przy każdym uruchomieniu
-aplikacji.
+1. Bump `version` in `package.json` and `manifest.json`.
+2. Move the _Unreleased_ entries in `CHANGELOG.md` under the new version.
+3. Push a tag `vX.Y.Z`. GitHub Actions checks the versions, runs the tests, builds the zip and
+   publishes the release with the changelog section as notes.
 
-- Seria jest rozpoznawana z nazwy lub symbolu aktywa (`EDO0336`, `COI-240330` itd.), data zakupu z
-  transakcji kupna. Oba można poprawić ręcznie na stronie dodatku.
-- **Każdy dzień zakupu to osobne aktywo**, bo cena zależy od dnia zakupu.
-- Od 2. roku: inflacja r/r z GUS ogłoszona w miesiącu przed początkiem okresu (min. 0) + marża.
-  Gdy GUS jeszcze jej nie podał, można ją wpisać ręcznie.
-- Kupon COI trzeba zapisać samodzielnie jako odsetki (INTEREST) w kwocie, która wpłynęła na konto;
-  dodatek o nim przypomina.
-- Stopy 1. roku i marże wszystkich serii z terminem wykupu od 2020 r. są w dodatku; nowszą serię można dopisać na
-  stronie dodatku.
+## Disclaimer
+
+This addon is not affiliated with the Polish Ministry of Finance, PKO Bank Polski or GUS. Values
+are calculated for tracking purposes and may differ from the issuer's statements. Not investment
+or tax advice.
 
 ## License
 
-MIT
+[MIT](LICENSE)

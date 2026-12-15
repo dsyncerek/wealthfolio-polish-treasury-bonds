@@ -25,6 +25,7 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { parseSeries } from "../lib/bond";
 import { percentToBp } from "../lib/cpi";
+import { formatDateTime, formatDay, formatMoney, formatNumber, t, useI18n } from "../lib/i18n";
 import { loadLastRun, loadSettings, saveSettings, type LastRun, type Settings } from "../lib/store";
 import {
   checkPosition,
@@ -35,7 +36,7 @@ import {
   type SyncResult,
 } from "../lib/sync";
 
-const pln = (value: number) => value.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const price = (value: number) => formatNumber(value, 2);
 
 interface State {
   positions: BondPosition[];
@@ -46,6 +47,7 @@ interface State {
 }
 
 export function BondsPage({ ctx }: { ctx: AddonContext }) {
+  useI18n();
   const api = ctx.api;
   const [state, setState] = useState<State | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -61,7 +63,7 @@ export function BondsPage({ ctx }: { ctx: AddonContext }) {
         const lastRun = await loadLastRun(api.storage);
         setState({ ...out, lastRun });
         if (!options.dryRun && out.result.written) {
-          api.toast.success(`Zapisano kursów: ${out.result.written}`);
+          api.toast.success(t("addon.quotesSaved", { count: out.result.written }));
         }
         return out;
       } catch (e) {
@@ -75,19 +77,19 @@ export function BondsPage({ ctx }: { ctx: AddonContext }) {
   );
 
   useEffect(() => {
-    void run("Wczytywanie…", { dryRun: true });
+    void run(t("page.loading"), { dryRun: true });
   }, [run]);
 
   const updateSettings = async (change: (settings: Settings) => void) => {
     const settings = await loadSettings(api.storage);
     change(settings);
     await saveSettings(api.storage, settings);
-    await run("Przeliczanie…", { dryRun: true });
+    await run(t("page.recalculating"), { dryRun: true });
   };
 
   const check = async () => {
     if (!state) return;
-    setBusy("Sprawdzanie…");
+    setBusy(t("page.checking"));
     const out: Record<string, Mismatch[]> = {};
     for (const position of state.positions)
       if (position.bond) out[position.assetId] = await checkPosition(api, position);
@@ -99,14 +101,14 @@ export function BondsPage({ ctx }: { ctx: AddonContext }) {
     const days = Object.values(checks).flatMap((list) => list.map((m) => m.day));
     if (!days.length) return;
     days.sort();
-    await run("Poprawianie…", { from: days[0], onlyChanged: true });
+    await run(t("page.fixing"), { from: days[0], onlyChanged: true });
     await check();
   };
 
   if (!state) {
     return (
       <Page>
-        <PageHeader heading="Obligacje skarbowe" />
+        <PageHeader heading={t("addon.title")} />
         <PageContent>
           {error ? <ErrorAlert text={error} /> : <p className="text-muted-foreground">{busy}</p>}
         </PageContent>
@@ -120,15 +122,15 @@ export function BondsPage({ ctx }: { ctx: AddonContext }) {
   return (
     <Page>
       <PageHeader
-        heading="Obligacje skarbowe"
-        text="Dzienna wartość obligacji z narosłymi odsetkami, zapisywana jako kurs ręczny (MANUAL)."
+        heading={t("addon.title")}
+        text={t("page.intro")}
         actions={
           <div className="flex gap-2">
             <Button variant="outline" disabled={!!busy} onClick={() => void check()}>
-              Sprawdź zapisane kursy
+              {t("page.check")}
             </Button>
-            <Button disabled={!!busy} onClick={() => void run("Zapisywanie…", { forceCpi: true })}>
-              {busy ?? "Odśwież kursy"}
+            <Button disabled={!!busy} onClick={() => void run(t("page.saving"), { forceCpi: true })}>
+              {busy ?? t("page.refresh")}
             </Button>
           </div>
         }
@@ -137,13 +139,14 @@ export function BondsPage({ ctx }: { ctx: AddonContext }) {
         {error && <ErrorAlert text={error} />}
 
         <p className="text-sm text-muted-foreground">
-          {state.lastRun
-            ? `Ostatni zapis: ${new Date(state.lastRun.at).toLocaleString("pl-PL")}, kursów: ${state.lastRun.written}. `
-            : ""}
-          {pending
-            ? `Do zapisania: ${pending} kursów (zapisują się same przy starcie aplikacji albo przyciskiem). `
-            : "Kursy są aktualne. "}
-          {state.cpiFetchedAt ? `Inflacja GUS pobrana ${new Date(state.cpiFetchedAt).toLocaleString("pl-PL")}.` : ""}
+          {[
+            state.lastRun &&
+              t("page.lastRun", { date: formatDateTime(state.lastRun.at), count: state.lastRun.written }),
+            pending ? t("page.pending", { count: pending }) : t("page.upToDate"),
+            state.cpiFetchedAt && t("page.cpiFetched", { date: formatDateTime(state.cpiFetchedAt) }),
+          ]
+            .filter(Boolean)
+            .join(" ")}
         </p>
 
         {state.result?.errors.map((text) => (
@@ -159,27 +162,31 @@ export function BondsPage({ ctx }: { ctx: AddonContext }) {
 
         {mismatchCount > 0 && (
           <Alert variant="warning">
-            <AlertTitle>Różnice w zapisanych kursach: {mismatchCount}</AlertTitle>
+            <AlertTitle>{t("check.mismatches", { count: mismatchCount })}</AlertTitle>
             <AlertDescription>
               <ul className="mt-2 text-sm">
                 {Object.entries(checks).flatMap(([assetId, list]) =>
                   list.slice(0, 5).map((m) => (
                     <li key={assetId + m.day}>
-                      {state.positions.find((p) => p.assetId === assetId)?.symbol} {m.day}: zapisane {pln(m.stored)},
-                      wyliczone {m.expected === null ? "—" : pln(m.expected)}
+                      {t("check.mismatch", {
+                        symbol: state.positions.find((p) => p.assetId === assetId)?.symbol ?? "",
+                        day: formatDay(m.day),
+                        stored: price(m.stored),
+                        expected: m.expected === null ? "—" : price(m.expected),
+                      })}
                     </li>
                   )),
                 )}
               </ul>
               <Button className="mt-3" size="sm" disabled={!!busy} onClick={() => void fixMismatches()}>
-                Nadpisz wyliczonymi
+                {t("check.overwrite")}
               </Button>
             </AlertDescription>
           </Alert>
         )}
         {Object.keys(checks).length > 0 && mismatchCount === 0 && (
           <Alert variant="success">
-            <AlertTitle>Wszystkie zapisane kursy zgadzają się z wyliczeniem.</AlertTitle>
+            <AlertTitle>{t("check.allMatch")}</AlertTitle>
           </Alert>
         )}
 
@@ -216,33 +223,27 @@ function PositionsTable({
   if (!state.positions.length) {
     return (
       <Card>
-        <CardContent className="p-6 text-muted-foreground">
-          Nie znaleziono obligacji. Dodatek rozpoznaje serię z nazwy lub symbolu aktywa (np. „EDO0336”, „COI-240330”)
-          albo aktywa typu obligacja.
-        </CardContent>
+        <CardContent className="p-6 text-muted-foreground">{t("positions.empty")}</CardContent>
       </Card>
     );
   }
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Pozycje</CardTitle>
-        <CardDescription>
-          Serię i datę zakupu można poprawić ręcznie. Data zakupu jest brana z transakcji kupna; każdy dzień zakupu musi
-          być osobnym aktywem.
-        </CardDescription>
+        <CardTitle>{t("positions.title")}</CardTitle>
+        <CardDescription>{t("positions.description")}</CardDescription>
       </CardHeader>
       <CardContent>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Aktywo</TableHead>
-              <TableHead className="text-right">Ilość</TableHead>
-              <TableHead>Seria</TableHead>
-              <TableHead>Data zakupu</TableHead>
-              <TableHead>Wykup</TableHead>
-              <TableHead>Ostatni kurs</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("positions.asset")}</TableHead>
+              <TableHead className="text-right">{t("positions.quantity")}</TableHead>
+              <TableHead>{t("positions.series")}</TableHead>
+              <TableHead>{t("positions.purchase")}</TableHead>
+              <TableHead>{t("positions.maturity")}</TableHead>
+              <TableHead>{t("positions.lastQuote")}</TableHead>
+              <TableHead>{t("positions.status")}</TableHead>
               <TableHead />
             </TableRow>
           </TableHeader>
@@ -265,7 +266,7 @@ function PositionsTable({
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="text-right">{p.quantity.toLocaleString("pl-PL")}</TableCell>
+                  <TableCell className="text-right">{formatNumber(p.quantity)}</TableCell>
                   <TableCell>
                     <Input
                       key={`series-${p.series ?? ""}`}
@@ -297,13 +298,13 @@ function PositionsTable({
                       }}
                     />
                   </TableCell>
-                  <TableCell>{p.bond?.maturity ?? "—"}</TableCell>
+                  <TableCell>{p.bond ? formatDay(p.bond.maturity) : "—"}</TableCell>
                   <TableCell>
                     {p.lastManual ? (
                       <>
-                        {p.lastManual}
+                        {formatDay(p.lastManual)}
                         <div className="text-xs text-muted-foreground">
-                          {p.lastManualPrice !== undefined ? pln(p.lastManualPrice) : ""}
+                          {p.lastManualPrice !== undefined ? price(p.lastManualPrice) : ""}
                         </div>
                       </>
                     ) : (
@@ -312,12 +313,12 @@ function PositionsTable({
                   </TableCell>
                   <TableCell className="max-w-64">
                     {p.disabled ? (
-                      <Badge variant="secondary">wyłączone</Badge>
+                      <Badge variant="secondary">{t("positions.disabled")}</Badge>
                     ) : p.problem ? (
                       <span className="text-xs text-destructive">{p.problem}</span>
                     ) : (
                       <Badge variant={mismatches ? "warning-subtle" : "success-subtle"}>
-                        {mismatches ? `różnice: ${mismatches}` : "OK"}
+                        {mismatches ? t("positions.differences", { count: mismatches }) : t("positions.ok")}
                       </Badge>
                     )}
                     {p.warning && <div className="mt-1 text-xs text-muted-foreground">{p.warning}</div>}
@@ -332,7 +333,7 @@ function PositionsTable({
                         })
                       }
                     >
-                      {p.disabled ? "Włącz" : "Wyłącz"}
+                      {p.disabled ? t("positions.enable") : t("positions.disable")}
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -350,21 +351,23 @@ function CouponsCard({ coupons, onAcknowledge }: { coupons: CouponNotice[]; onAc
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Kupony COI do zapisania</CardTitle>
-        <CardDescription>
-          Wpłatę kuponu zapisz w Wealthfolio jako odsetki (INTEREST) w kwocie, która wpłynęła na konto (po podatku
-          Belki, poza IKE/IKZE). Potem oznacz kupon jako zapisany.
-        </CardDescription>
+        <CardTitle>{t("coupons.title")}</CardTitle>
+        <CardDescription>{t("coupons.description")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">
         {coupons.map((c) => (
           <div key={c.key} className="flex items-center justify-between gap-4 text-sm">
             <span>
-              {c.symbol}: {c.day}, kupon za {c.period}. rok {pln(c.grosze / 100)} zł/szt., razem brutto{" "}
-              {pln((c.grosze * c.quantity) / 100)} zł
+              {t("coupons.line", {
+                symbol: c.symbol,
+                day: formatDay(c.day),
+                period: c.period,
+                perBond: formatMoney(c.grosze / 100, "PLN"),
+                total: formatMoney((c.grosze * c.quantity) / 100, "PLN"),
+              })}
             </span>
             <Button size="sm" variant="outline" onClick={() => onAcknowledge(c.key)}>
-              Zapisane
+              {t("coupons.recorded")}
             </Button>
           </div>
         ))}
@@ -388,10 +391,8 @@ function MissingCpiCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Inflacja wpisana ręcznie</CardTitle>
-        <CardDescription>
-          Gdy GUS jeszcze nie opublikował wskaźnika, wpisz inflację r/r w % (np. 4,9). Puste pole usuwa wpis.
-        </CardDescription>
+        <CardTitle>{t("cpi.title")}</CardTitle>
+        <CardDescription>{t("cpi.description")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">
         {shown.map((month) => (
@@ -425,18 +426,14 @@ function UnknownSeriesCard({
   positions: BondPosition[];
   onChange: (change: (s: Settings) => void) => Promise<void>;
 }) {
-  const unknown = [
-    ...new Set(positions.filter((p) => p.problem?.startsWith("Nieznana seria") && p.series).map((p) => p.series!)),
-  ];
+  const unknown = [...new Set(positions.filter((p) => p.unknownSeries && p.series).map((p) => p.series!))];
   const [values, setValues] = useState<Record<string, { first: string; margin: string }>>({});
   if (!unknown.length) return null;
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Nowe serie</CardTitle>
-        <CardDescription>
-          Stopa w 1. roku i marża są w liście emisyjnym serii na obligacjeskarbowe.pl. Dla TOS marża nie ma znaczenia.
-        </CardDescription>
+        <CardTitle>{t("series.title")}</CardTitle>
+        <CardDescription>{t("series.description")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">
         {unknown.map((series) => {
@@ -449,13 +446,13 @@ function UnknownSeriesCard({
               <span className="w-20 font-medium">{series}</span>
               <Input
                 className="h-8 w-24"
-                placeholder="1. rok %"
+                placeholder={t("series.firstRate")}
                 value={v.first}
                 onChange={(e) => set({ first: e.target.value })}
               />
               <Input
                 className="h-8 w-24"
-                placeholder="marża %"
+                placeholder={t("series.margin")}
                 value={v.margin}
                 onChange={(e) => set({ margin: e.target.value })}
               />
@@ -468,7 +465,7 @@ function UnknownSeriesCard({
                   })
                 }
               >
-                Zapisz
+                {t("series.save")}
               </Button>
             </div>
           );

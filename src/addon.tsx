@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { AddonContext, AddonEnableFunction } from "@wealthfolio/addon-sdk";
-import { BondsPage } from "./pages/BondsPage";
+import { t } from "./lib/i18n";
 import { runSync } from "./lib/sync";
+import { BondsPage } from "./pages/BondsPage";
 
 const ADDON_ID = "polish-treasury-bonds";
 const STARTUP_DELAY_MS = 5_000;
@@ -20,17 +21,15 @@ async function syncOnStartup(ctx: AddonContext) {
     const { result } = await runSync(ctx.api);
     if (result.written) {
       ctx.api.logger.info(`Polish treasury bonds: ${result.written} quotes written`);
-      ctx.api.toast.success(`Obligacje skarbowe: zapisano kursów: ${result.written}`);
+      ctx.api.toast.success(`${t("addon.title")}: ${t("addon.quotesSaved", { count: result.written })}`);
     }
     if (result.coupons.length) {
-      ctx.api.toast.info(
-        `Obligacje skarbowe: kupony COI do zapisania: ${result.coupons.length} (szczegóły na stronie dodatku)`,
-      );
+      ctx.api.toast.info(`${t("addon.title")}: ${t("addon.couponsPending", { count: result.coupons.length })}`);
     }
     if (result.errors.length) {
       for (const error of result.errors) ctx.api.logger.warn(error);
       const more = result.errors.length > 1 ? ` (+${result.errors.length - 1})` : "";
-      ctx.api.toast.warning(`Obligacje skarbowe: ${result.errors[0]}${more}`);
+      ctx.api.toast.warning(`${t("addon.title")}: ${result.errors[0]}${more}`);
     }
   } catch (error) {
     ctx.api.logger.error(`Polish treasury bonds: ${error instanceof Error ? error.message : String(error)}`);
@@ -45,7 +44,7 @@ const enable: AddonEnableFunction = (ctx) => {
   ctx.router.add({ id: ADDON_ID, path: `/addons/${ADDON_ID}`, component: AddonRoute });
   const sidebar = ctx.sidebar.addItem({
     id: ADDON_ID,
-    label: "Obligacje skarbowe",
+    label: t("addon.title"),
     icon: "bank",
     route: `/addons/${ADDON_ID}`,
     order: 100,

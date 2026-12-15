@@ -1,0 +1,70 @@
+{
+  "addon": {
+    "title": "Obligacje skarbowe",
+    "quotesSaved": "Zapisano kursów: {{count}}",
+    "couponsPending": "Kupony COI do zapisania: {{count}} (szczegóły na stronie dodatku)"
+  },
+  "page": {
+    "intro": "Dzienna wartość obligacji z narosłymi odsetkami, zapisywana jako kurs ręczny (MANUAL).",
+    "check": "Sprawdź zapisane kursy",
+    "refresh": "Odśwież kursy",
+    "loading": "Wczytywanie…",
+    "recalculating": "Przeliczanie…",
+    "checking": "Sprawdzanie…",
+    "fixing": "Poprawianie…",
+    "saving": "Zapisywanie…",
+    "lastRun": "Ostatni zapis: {{date}}, kursów: {{count}}.",
+    "pending": "Do zapisania: {{count}} kursów (zapisują się same przy starcie aplikacji albo przyciskiem).",
+    "upToDate": "Kursy są aktualne.",
+    "cpiFetched": "Inflacja GUS pobrana {{date}}."
+  },
+  "check": {
+    "mismatches": "Różnice w zapisanych kursach: {{count}}",
+    "mismatch": "{{symbol}} {{day}}: zapisane {{stored}}, wyliczone {{expected}}",
+    "overwrite": "Nadpisz wyliczonymi",
+    "allMatch": "Wszystkie zapisane kursy zgadzają się z wyliczeniem."
+  },
+  "positions": {
+    "empty": "Nie znaleziono obligacji. Dodatek rozpoznaje serię z nazwy lub symbolu aktywa (np. „EDO0336”, „COI-240330”) albo aktywa typu obligacja.",
+    "title": "Pozycje",
+    "description": "Serię i datę zakupu można poprawić ręcznie. Data zakupu jest brana z transakcji kupna; każdy dzień zakupu musi być osobnym aktywem.",
+    "asset": "Aktywo",
+    "quantity": "Ilość",
+    "series": "Seria",
+    "purchase": "Data zakupu",
+    "maturity": "Wykup",
+    "lastQuote": "Ostatni kurs",
+    "status": "Status",
+    "disabled": "wyłączone",
+    "differences": "różnice: {{count}}",
+    "ok": "OK",
+    "enable": "Włącz",
+    "disable": "Wyłącz"
+  },
+  "coupons": {
+    "title": "Kupony COI do zapisania",
+    "description": "Wpłatę kuponu zapisz w Wealthfolio jako odsetki (INTEREST) w kwocie, która wpłynęła na konto (po podatku Belki, poza IKE/IKZE). Potem oznacz kupon jako zapisany.",
+    "line": "{{symbol}}: {{day}}, kupon za {{period}}. rok: {{perBond}}/szt., razem brutto {{total}}",
+    "recorded": "Zapisane"
+  },
+  "cpi": {
+    "title": "Inflacja wpisana ręcznie",
+    "description": "Gdy GUS jeszcze nie opublikował wskaźnika, wpisz inflację r/r w % (np. 4,9). Puste pole usuwa wpis."
+  },
+  "series": {
+    "title": "Nowe serie",
+    "description": "Stopa w 1. roku i marża są w liście emisyjnym serii na obligacjeskarbowe.pl. Dla TOS marża nie ma znaczenia.",
+    "firstRate": "1. rok %",
+    "margin": "marża %",
+    "save": "Zapisz"
+  },
+  "problems": {
+    "multiplePurchases": "Kilka dat zakupu ({{days}}). Cena zależy od dnia zakupu, więc każdy dzień zakupu musi być osobnym aktywem.",
+    "noSeries": "Nie rozpoznano serii. Wpisz ją ręcznie, np. EDO0336.",
+    "noPurchase": "Brak daty zakupu. Wpisz ją ręcznie.",
+    "unknownSeries": "Nieznana seria {{series}}. Dopisz stopę 1. roku i marżę z listu emisyjnego.",
+    "purchaseOutsideSeries": "Data zakupu {{purchase}} nie pasuje do miesiąca sprzedaży serii {{series}}.",
+    "missingCpi": "{{symbol}}: brak inflacji GUS za {{month}} — wpisz ją ręcznie.",
+    "gusUnreadable": "GUS: nie udało się odczytać pliku z inflacją"
+  }
+}

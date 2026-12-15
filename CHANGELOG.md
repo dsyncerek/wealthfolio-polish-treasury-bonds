@@ -6,6 +6,21 @@ All notable changes to this addon are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-15
+
+### Added
+
+- English interface and translations in `src/locales/*.json`. The language follows Wealthfolio's
+  setting; Polish texts are used once Wealthfolio offers Polish, English until then.
+- Polish README (`README.pl.md`), shipped in the zip together with the licence.
+
+### Changed
+
+- Addon name in the manifest is now “Polish Treasury Bonds” (the sidebar shows “Obligacje
+  skarbowe” in Polish).
+- Dates, numbers and amounts are formatted for the interface language.
+- README rewritten: setup, calculation rules, permissions, troubleshooting, development.
+
 ## [1.0.0] - 2026-12-15
 
 ### Added
@@ -17,5 +32,6 @@ All notable changes to this addon are documented here. The format is based on
 - Addon page: per-asset overrides, refresh, check and overwrite of stored quotes, manual CPI,
   new series, COI coupon reminders.
 
-[Unreleased]: https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/releases/tag/v1.0.0

@@ -3,6 +3,7 @@ import { Bond, MissingCpiError, parseSeries, type Coupon } from "./bond";
 import { findGusCsvUrl, GUS_CPI_FALLBACK, GUS_CPI_PAGE, monthKey, parseGusCpiCsv, type MonthKey } from "./cpi";
 import { addDays, eachDay, today, toDay, type Day } from "./dates";
 import { detectDateInText, detectSeries, purchaseFromSeriesDay, purchaseMatchesSeries } from "./detect";
+import { t } from "./i18n";
 import { loadCpiCache, loadSettings, saveCpiCache, saveLastRun, seriesTerms, type Settings } from "./store";
 
 /** The subset of the host API the addon uses. */
@@ -30,6 +31,8 @@ export interface BondPosition {
   bond?: Bond;
   /** Why the addon cannot price this position (shown to the user). */
   problem?: string;
+  /** The series is valid but its first-year rate and margin are unknown. */
+  unknownSeries?: boolean;
   /** Non-blocking remark, e.g. purchase day outside the series month. */
   warning?: string;
   lastManual?: Day;
@@ -93,7 +96,7 @@ export class CpiSource {
       const response = await this.api.network.request({ url, timeoutSecs: 60 });
       if (response.status !== 200) return `GUS: HTTP ${response.status}`;
       const parsed = parseGusCpiCsv(response.body);
-      if (Object.keys(parsed).length < 12) return "GUS: nie udało się odczytać pliku z inflacją";
+      if (Object.keys(parsed).length < 12) return t("problems.gusUnreadable");
       this.data = { ...this.data, ...parsed };
       this.fetchedAt = new Date().toISOString();
       await saveCpiCache(this.api.storage, { fetchedAt: this.fetchedAt, data: parsed });
@@ -193,9 +196,7 @@ function resolvePurchase(position: BondPosition, fromSettings: Day | undefined, 
     return;
   }
   if (position.lotDays.length > 1) {
-    position.problem =
-      `Kilka dat zakupu (${position.lotDays.join(", ")}). Cena zależy od dnia zakupu, ` +
-      "więc każdy dzień zakupu musi być osobnym aktywem.";
+    position.problem = t("problems.multiplePurchases", { days: position.lotDays.join(", ") });
     return;
   }
   if (position.lotDays.length === 1) {
@@ -221,20 +222,21 @@ function resolvePurchase(position: BondPosition, fromSettings: Day | undefined, 
 function attachBond(position: BondPosition, settings: Settings, cpi: CpiSource) {
   if (position.problem) return;
   if (!position.series || !parseSeries(position.series)) {
-    position.problem = "Nie rozpoznano serii. Wpisz ją ręcznie, np. EDO0336.";
+    position.problem = t("problems.noSeries");
     return;
   }
   if (!position.purchase) {
-    position.problem = "Brak daty zakupu. Wpisz ją ręcznie.";
+    position.problem = t("problems.noPurchase");
     return;
   }
   const terms = seriesTerms(settings, position.series);
   if (!terms) {
-    position.problem = `Nieznana seria ${position.series}. Dopisz stopę 1. roku i marżę z listu emisyjnego.`;
+    position.problem = t("problems.unknownSeries", { series: position.series });
+    position.unknownSeries = true;
     return;
   }
   if (!purchaseMatchesSeries(position.series, position.purchase)) {
-    position.warning = `Data zakupu ${position.purchase} nie pasuje do miesiąca sprzedaży serii ${position.series}.`;
+    position.warning = t("problems.purchaseOutsideSeries", { purchase: position.purchase, series: position.series });
   }
   position.bond = new Bond(position.series, position.purchase, terms, cpi.lookup);
 }
@@ -307,7 +309,7 @@ export async function syncPositions(
       if (error instanceof MissingCpiError) {
         const key = monthKey(error.year, error.month);
         if (!result.missingCpi.includes(key)) result.missingCpi.push(key);
-        result.errors.push(`${position.symbol}: brak inflacji GUS za ${key} — wpisz ją ręcznie.`);
+        result.errors.push(t("problems.missingCpi", { symbol: position.symbol, month: key }));
       } else {
         result.errors.push(`${position.symbol}: ${error instanceof Error ? error.message : String(error)}`);
       }

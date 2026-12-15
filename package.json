@@ -1,26 +1,40 @@
 {
   "name": "wealthfolio-polish-treasury-bonds-addon",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Daily prices of Polish retail treasury bonds (EDO, COI, ROS, ROD, TOS) for Wealthfolio",
   "type": "module",
   "main": "dist/addon.js",
   "keywords": [
     "wealthfolio",
-    "addon"
+    "addon",
+    "poland",
+    "treasury-bonds",
+    "obligacje"
   ],
+  "author": "dsyncerek",
   "license": "MIT",
+  "homepage": "https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/issues"
+  },
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch",
     "dev:server": "wealthfolio-addon dev",
     "clean": "rm -rf dist",
-    "package": "mkdir -p dist assets && find dist -name '*.map' -delete && zip -r dist/$npm_package_name-$npm_package_version.zip manifest.json dist/ assets/ README.md -x '*.map'",
+    "package": "mkdir -p dist assets && find dist -name '*.map' -delete && zip -r dist/$npm_package_name-$npm_package_version.zip manifest.json dist/ assets/ README.md README.pl.md LICENSE -x '*.map'",
     "bundle": "pnpm clean && pnpm build && pnpm package",
-    "lint": "tsc --noEmit && prettier --check .",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "lint": "pnpm type-check && pnpm format:check"
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.90.0",
@@ -52,16 +66,5 @@
     "typescript": "^5.9.2",
     "vite": "^7.1.5",
     "vitest": "^3.2.7"
-  },
-  "homepage": "https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds.git"
-  },
-  "bugs": {
-    "url": "https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/issues"
-  },
-  "author": "dsyncerek",
-  "private": true,
-  "packageManager": "pnpm@12.29.0"
+  }
 }

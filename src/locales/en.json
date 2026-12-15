@@ -1,0 +1,70 @@
+{
+  "addon": {
+    "title": "Treasury bonds",
+    "quotesSaved": "Quotes saved: {{count}}",
+    "couponsPending": "COI coupons to record: {{count}} (details on the addon page)"
+  },
+  "page": {
+    "intro": "Daily value of each bond with accrued interest, saved as a manual (MANUAL) quote.",
+    "check": "Check stored quotes",
+    "refresh": "Refresh quotes",
+    "loading": "Loading…",
+    "recalculating": "Recalculating…",
+    "checking": "Checking…",
+    "fixing": "Correcting…",
+    "saving": "Saving…",
+    "lastRun": "Last save: {{date}}, quotes: {{count}}.",
+    "pending": "To save: {{count}} quotes (saved automatically when the app starts, or with the button).",
+    "upToDate": "Quotes are up to date.",
+    "cpiFetched": "GUS inflation downloaded {{date}}."
+  },
+  "check": {
+    "mismatches": "Differences in stored quotes: {{count}}",
+    "mismatch": "{{symbol}} {{day}}: stored {{stored}}, calculated {{expected}}",
+    "overwrite": "Overwrite with calculated values",
+    "allMatch": "All stored quotes match the calculation."
+  },
+  "positions": {
+    "empty": "No bonds found. The addon recognises the series from the asset name or symbol (e.g. “EDO0336”, “COI-240330”), or assets of the bond type.",
+    "title": "Positions",
+    "description": "Series and purchase day can be corrected by hand. The purchase day is taken from the buy transaction; each purchase day must be a separate asset.",
+    "asset": "Asset",
+    "quantity": "Quantity",
+    "series": "Series",
+    "purchase": "Purchase day",
+    "maturity": "Maturity",
+    "lastQuote": "Last quote",
+    "status": "Status",
+    "disabled": "off",
+    "differences": "differences: {{count}}",
+    "ok": "OK",
+    "enable": "Turn on",
+    "disable": "Turn off"
+  },
+  "coupons": {
+    "title": "COI coupons to record",
+    "description": "Record the coupon payment in Wealthfolio as interest (INTEREST) with the amount that reached the account (after the 19% tax, except on IKE/IKZE). Then mark the coupon as recorded.",
+    "line": "{{symbol}}: {{day}}, coupon for year {{period}}: {{perBond}} per bond, {{total}} gross in total",
+    "recorded": "Recorded"
+  },
+  "cpi": {
+    "title": "Inflation entered by hand",
+    "description": "If GUS has not published the index yet, enter y/y inflation in % (e.g. 4.9). An empty field removes the entry."
+  },
+  "series": {
+    "title": "New series",
+    "description": "The first-year rate and the margin are in the series' issue letter (list emisyjny) at obligacjeskarbowe.pl. TOS has no margin.",
+    "firstRate": "year 1 %",
+    "margin": "margin %",
+    "save": "Save"
+  },
+  "problems": {
+    "multiplePurchases": "Several purchase days ({{days}}). The price depends on the purchase day, so each purchase day must be a separate asset.",
+    "noSeries": "Series not recognised. Enter it by hand, e.g. EDO0336.",
+    "noPurchase": "No purchase day. Enter it by hand.",
+    "unknownSeries": "Unknown series {{series}}. Add the first-year rate and margin from the issue letter.",
+    "purchaseOutsideSeries": "Purchase day {{purchase}} is outside the sale month of series {{series}}.",
+    "missingCpi": "{{symbol}}: no GUS inflation for {{month}}, enter it by hand.",
+    "gusUnreadable": "GUS: could not read the inflation file"
+  }
+}

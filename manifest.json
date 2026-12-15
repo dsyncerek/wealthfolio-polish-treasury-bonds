@@ -1,7 +1,7 @@
 {
   "id": "polish-treasury-bonds",
-  "name": "Obligacje skarbowe",
-  "version": "1.0.0",
+  "name": "Polish Treasury Bonds",
+  "version": "1.1.0",
   "description": "Daily prices of Polish retail treasury bonds (EDO, COI, ROS, ROD, TOS) with accrued interest, calculated from the issue terms and GUS inflation",
   "author": "dsyncerek",
   "main": "dist/addon.js",
@@ -45,7 +45,7 @@
       "purpose": "Download the monthly CPI (inflation) file from stat.gov.pl (GUS)"
     }
   ],
-  "keywords": ["wealthfolio", "addon", "poland", "bonds", "obligacje", "edo", "coi"],
+  "keywords": ["wealthfolio", "addon", "poland", "bonds", "treasury-bonds", "obligacje", "edo", "coi"],
   "license": "MIT",
   "network": {
     "allowedHosts": ["stat.gov.pl"]
