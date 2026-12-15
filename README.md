@@ -51,7 +51,7 @@ today's price and last stored quote, and lets you:
 
 ## Install
 
-Download the zip from the [releases](https://github.com/dsyncerek/polish-treasury-bonds/releases) and install it in Wealthfolio under
+Download the zip from the [releases](https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/releases) and install it in Wealthfolio under
 _Settings → Addons_. Wealthfolio 3.13 or newer is required. When installing, approve the
 permissions (accounts, holdings, asset profile, quotes) and network access to `stat.gov.pl`.
 

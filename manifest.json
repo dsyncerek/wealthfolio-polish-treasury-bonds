@@ -50,6 +50,6 @@
   "network": {
     "allowedHosts": ["stat.gov.pl"]
   },
-  "homepage": "https://github.com/dsyncerek/polish-treasury-bonds",
-  "repository": "https://github.com/dsyncerek/polish-treasury-bonds"
+  "homepage": "https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds",
+  "repository": "https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds"
 }

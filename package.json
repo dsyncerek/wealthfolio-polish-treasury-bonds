@@ -53,13 +53,13 @@
     "vite": "^7.1.5",
     "vitest": "^3.2.7"
   },
-  "homepage": "https://github.com/dsyncerek/polish-treasury-bonds",
+  "homepage": "https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dsyncerek/polish-treasury-bonds.git"
+    "url": "git+https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds.git"
   },
   "bugs": {
-    "url": "https://github.com/dsyncerek/polish-treasury-bonds/issues"
+    "url": "https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/issues"
   },
   "author": "dsyncerek",
   "private": true,

@@ -17,5 +17,5 @@ All notable changes to this addon are documented here. The format is based on
 - Addon page: per-asset overrides, refresh, check and overwrite of stored quotes, manual CPI,
   new series, COI coupon reminders.
 
-[Unreleased]: https://github.com/dsyncerek/polish-treasury-bonds/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/dsyncerek/polish-treasury-bonds/releases/tag/v1.0.0
+[Unreleased]: https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/releases/tag/v1.0.0
