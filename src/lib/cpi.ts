@@ -56,3 +56,41 @@ export function parseGusCpiCsv(csv: string): Record<MonthKey, number> {
   }
   return out;
 }
+
+/**
+ * January CPI as GUS first published it, where it differs from the file today.
+ *
+ * GUS revises January every March (new basket weights), and its CSV keeps only the revised
+ * figure. The Ministry of Finance sets the rate of interest periods starting in March from the
+ * first reading, so these values are taken from the rates in the MF file "Dane dotyczące
+ * obligacji detalicznych" (rate − margin of every series with such a period).
+ * Years not listed were not revised, or their January reading was at or below zero.
+ */
+export const JANUARY_FIRST_READING: Record<MonthKey, number> = {
+  "2011-01": 380,
+  "2014-01": 70,
+  "2017-01": 180,
+  "2019-01": 90,
+  "2020-01": 440,
+  "2021-01": 270,
+  "2022-01": 920,
+  "2023-01": 1720,
+  "2024-01": 390,
+  "2025-01": 530,
+  "2026-01": 220,
+};
+
+/**
+ * Merges a fresh GUS file into the cached one. January keeps the value seen first, so the March
+ * revision does not change the rate of periods already set from the first reading.
+ */
+export function mergeGusCpi(
+  cached: Record<MonthKey, number>,
+  fresh: Record<MonthKey, number>,
+): Record<MonthKey, number> {
+  const out = { ...cached, ...fresh };
+  for (const [key, value] of Object.entries(cached)) {
+    if (key.endsWith("-01")) out[key] = value;
+  }
+  return out;
+}

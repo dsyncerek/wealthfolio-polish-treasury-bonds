@@ -7,7 +7,8 @@ import reference from "./fixtures/reference.json";
 /**
  * reference.json holds day-by-day prices computed by an independent Python implementation that was
  * checked against prices stored in a real portfolio, for several products, leap days and month
- * ends, with the GUS CPI values they need.
+ * ends, with the GUS CPI values they need. Those are the revised January values, so the EDO0326
+ * case checks the arithmetic, not the rates; cpi.test.ts checks rates against the Ministry of Finance.
  */
 interface ReferenceCase {
   series: string;

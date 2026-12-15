@@ -95,6 +95,10 @@ The rules follow the issue letters published at
 - The first year has the fixed rate of the series. From year 2, the rate is the y/y CPI published
   by GUS in the month before the period starts (the CPI for "period start − 2 months"), floored at
   0, plus the series margin.
+- Periods starting in March use January's CPI as GUS first published it. GUS revises January every
+  March and its file keeps only the revised value, while the Ministry of Finance sets the rate from
+  the first reading. The addon carries the first readings since 2011 and, for later years, keeps
+  the January value it downloaded first.
 - COI returns to 100 PLN at every anniversary, because the interest is paid out.
 
 The unit tests check the calculation against reference values.

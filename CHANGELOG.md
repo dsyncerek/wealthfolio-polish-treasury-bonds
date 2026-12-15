@@ -6,6 +6,14 @@ All notable changes to this addon are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+
+- Rates of interest periods starting in March. They come from January's CPI, which GUS revises
+  every March; the Ministry of Finance uses the first reading, the addon used the revised one
+  (0.1–0.6 pp off). First readings since 2011 are now bundled, and a January value already
+  downloaded is no longer replaced by the revision. Quotes written before can be corrected with
+  “Check stored quotes” → “Overwrite with calculated values”.
+
 ## [1.1.0] - 2026-12-15
 
 ### Added

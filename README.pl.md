@@ -94,6 +94,10 @@ Zasady są zgodne z listami emisyjnymi z
 - W 1. roku obowiązuje stałe oprocentowanie serii. Od 2. roku: inflacja r/r ogłoszona przez GUS w
   miesiącu przed początkiem okresu (wskaźnik za „początek okresu − 2 miesiące”), nie mniej niż 0,
   plus marża serii.
+- Okresy zaczynające się w marcu biorą inflację za styczeń z pierwszego odczytu GUS. GUS koryguje
+  styczeń w marcu i w pliku zostawia tylko wartość po korekcie, a Ministerstwo Finansów ustala
+  oprocentowanie z pierwszego odczytu. Dodatek ma wbudowane pierwsze odczyty od 2011 r., a dla
+  kolejnych lat zachowuje styczniową wartość pobraną jako pierwszą.
 - COI wraca do 100 zł w każdą rocznicę, bo odsetki są wypłacane.
 
 Testy jednostkowe sprawdzają wyliczenia z wartościami referencyjnymi.

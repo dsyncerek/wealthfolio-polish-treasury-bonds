@@ -1,6 +1,15 @@
 import type { HostAPI, Quote } from "@wealthfolio/addon-sdk";
 import { Bond, MissingCpiError, parseSeries, type Coupon } from "./bond";
-import { findGusCsvUrl, GUS_CPI_FALLBACK, GUS_CPI_PAGE, monthKey, parseGusCpiCsv, type MonthKey } from "./cpi";
+import {
+  findGusCsvUrl,
+  GUS_CPI_FALLBACK,
+  GUS_CPI_PAGE,
+  JANUARY_FIRST_READING,
+  mergeGusCpi,
+  monthKey,
+  parseGusCpiCsv,
+  type MonthKey,
+} from "./cpi";
 import { addDays, eachDay, today, toDay, type Day } from "./dates";
 import { detectDateInText, detectSeries, purchaseFromSeriesDay, purchaseMatchesSeries } from "./detect";
 import { t } from "./i18n";
@@ -79,7 +88,7 @@ export class CpiSource {
 
   lookup = (year: number, month: number): number | undefined => {
     const key = monthKey(year, month);
-    return this.overrides[key] ?? this.data[key];
+    return this.overrides[key] ?? JANUARY_FIRST_READING[key] ?? this.data[key];
   };
 
   /** Downloads the GUS file again if the cache is old, or if forced. Returns an error text on failure. */
@@ -97,9 +106,9 @@ export class CpiSource {
       if (response.status !== 200) return `GUS: HTTP ${response.status}`;
       const parsed = parseGusCpiCsv(response.body);
       if (Object.keys(parsed).length < 12) return t("problems.gusUnreadable");
-      this.data = { ...this.data, ...parsed };
+      this.data = mergeGusCpi(this.data, parsed);
       this.fetchedAt = new Date().toISOString();
-      await saveCpiCache(this.api.storage, { fetchedAt: this.fetchedAt, data: parsed });
+      await saveCpiCache(this.api.storage, { fetchedAt: this.fetchedAt, data: this.data });
       return null;
     } catch (error) {
       return `GUS: ${error instanceof Error ? error.message : String(error)}`;
