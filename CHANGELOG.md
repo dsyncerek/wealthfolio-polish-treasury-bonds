@@ -6,6 +6,8 @@ All notable changes to this addon are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-15
+
 ### Fixed
 
 - Rates of interest periods starting in March. They come from January's CPI, which GUS revises
@@ -40,6 +42,7 @@ All notable changes to this addon are documented here. The format is based on
 - Addon page: per-asset overrides, refresh, check and overwrite of stored quotes, manual CPI,
   new series, COI coupon reminders.
 
-[Unreleased]: https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/dsyncerek/wealthfolio-polish-treasury-bonds/releases/tag/v1.0.0

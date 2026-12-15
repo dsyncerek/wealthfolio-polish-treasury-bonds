@@ -1,6 +1,6 @@
 {
   "name": "wealthfolio-polish-treasury-bonds-addon",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Daily prices of Polish retail treasury bonds (EDO, COI, ROS, ROD, TOS) for Wealthfolio",
   "type": "module",
   "main": "dist/addon.js",

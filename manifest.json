@@ -1,7 +1,7 @@
 {
   "id": "polish-treasury-bonds",
   "name": "Polish Treasury Bonds",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Daily prices of Polish retail treasury bonds (EDO, COI, ROS, ROD, TOS) with accrued interest, calculated from the issue terms and GUS inflation",
   "author": "dsyncerek",
   "main": "dist/addon.js",
