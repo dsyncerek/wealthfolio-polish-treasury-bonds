@@ -1,0 +1,55 @@
+{
+  "id": "polish-treasury-bonds",
+  "name": "Obligacje skarbowe",
+  "version": "1.0.0",
+  "description": "Daily prices of Polish retail treasury bonds (EDO, COI, ROS, ROD, TOS) with accrued interest, calculated from the issue terms and GUS inflation",
+  "author": "dsyncerek",
+  "main": "dist/addon.js",
+  "sdkVersion": "3.13.1",
+  "minWealthfolioVersion": "3.13.0",
+  "enabled": true,
+  "hostDependencies": {
+    "@tanstack/react-query": "^5.90.0",
+    "@wealthfolio/addon-sdk": "^3.13.1",
+    "@wealthfolio/ui": "^3.13.1",
+    "date-fns": "^4.1.0",
+    "lucide-react": "^1.70.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "recharts": "^3.7.0"
+  },
+  "permissions": [
+    {
+      "category": "accounts",
+      "functions": ["getAll"],
+      "purpose": "Find the accounts that hold treasury bonds"
+    },
+    {
+      "category": "portfolio",
+      "functions": ["getHoldings"],
+      "purpose": "Read bond positions and their purchase dates (lots)"
+    },
+    {
+      "category": "assets",
+      "functions": ["getProfile"],
+      "purpose": "Check whether an unrecognised asset is a bond"
+    },
+    {
+      "category": "quotes",
+      "functions": ["getHistory", "update"],
+      "purpose": "Read stored manual prices and write the daily bond value as a manual quote"
+    },
+    {
+      "category": "network",
+      "functions": ["request"],
+      "purpose": "Download the monthly CPI (inflation) file from stat.gov.pl (GUS)"
+    }
+  ],
+  "keywords": ["wealthfolio", "addon", "poland", "bonds", "obligacje", "edo", "coi"],
+  "license": "MIT",
+  "network": {
+    "allowedHosts": ["stat.gov.pl"]
+  },
+  "homepage": "https://github.com/dsyncerek/polish-treasury-bonds",
+  "repository": "https://github.com/dsyncerek/polish-treasury-bonds"
+}
