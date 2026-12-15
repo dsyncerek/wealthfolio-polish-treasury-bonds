@@ -19,7 +19,8 @@
     "lint": "tsc --noEmit && prettier --check .",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.90.0",
