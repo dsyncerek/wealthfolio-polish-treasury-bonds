@@ -6,6 +6,12 @@ All notable changes to this addon are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- Addon page laid out the same way in both addons: header with title, short subtitle and actions;
+  the table on its own; last refresh and other details under the table.
+- Positions show logo, symbol and name, and open the holding in Wealthfolio when clicked.
+
 ## [1.1.1] - 2026-12-15
 
 ### Fixed

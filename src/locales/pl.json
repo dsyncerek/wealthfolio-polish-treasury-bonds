@@ -2,10 +2,10 @@
   "addon": {
     "title": "Obligacje skarbowe",
     "quotesSaved": "Zapisano kursów: {{count}}",
-    "couponsPending": "Kupony COI do zapisania: {{count}} (szczegóły na stronie dodatku)"
+    "couponsPending": "Kupony COI do zapisania: {{count}} (szczegóły na stronie dodatku)",
+    "error": "Błąd"
   },
   "page": {
-    "intro": "Dzienna wartość obligacji z narosłymi odsetkami, zapisywana jako kurs ręczny (MANUAL).",
     "check": "Sprawdź zapisane kursy",
     "refresh": "Odśwież kursy",
     "loading": "Wczytywanie…",
@@ -13,10 +13,8 @@
     "checking": "Sprawdzanie…",
     "fixing": "Poprawianie…",
     "saving": "Zapisywanie…",
-    "lastRun": "Ostatni zapis: {{date}}, kursów: {{count}}.",
-    "pending": "Do zapisania: {{count}} kursów (zapisują się same przy starcie aplikacji albo przyciskiem).",
-    "upToDate": "Kursy są aktualne.",
-    "cpiFetched": "Inflacja GUS pobrana {{date}}."
+    "subtitle": "Dzienna wartość z narosłymi odsetkami, zapisywana jako kurs ręczny.",
+    "problems": "Problemy"
   },
   "check": {
     "mismatches": "Różnice w zapisanych kursach: {{count}}",
@@ -26,14 +24,9 @@
   },
   "positions": {
     "empty": "Nie znaleziono obligacji. Dodatek rozpoznaje serię z nazwy lub symbolu aktywa (np. „EDO0336”, „COI-240330”) albo aktywa typu obligacja.",
-    "title": "Pozycje",
-    "description": "Serię i datę zakupu można poprawić ręcznie. Data zakupu jest brana z transakcji kupna; każdy dzień zakupu musi być osobnym aktywem.",
-    "asset": "Aktywo",
-    "quantity": "Ilość",
     "series": "Seria",
     "purchase": "Data zakupu",
     "maturity": "Wykup",
-    "lastQuote": "Ostatni kurs",
     "status": "Status",
     "disabled": "wyłączone",
     "differences": "różnice: {{count}}",
@@ -66,5 +59,18 @@
     "purchaseOutsideSeries": "Data zakupu {{purchase}} nie pasuje do miesiąca sprzedaży serii {{series}}.",
     "missingCpi": "{{symbol}}: brak inflacji GUS za {{month}} — wpisz ją ręcznie.",
     "gusUnreadable": "GUS: nie udało się odczytać pliku z inflacją"
+  },
+  "table": {
+    "asset": "Aktywo",
+    "quantity": "Ilość",
+    "price": "Cena",
+    "date": "Data ceny"
+  },
+  "meta": {
+    "lastRun": "Ostatnie odświeżenie: {{date}}, zapisano kursów: {{count}}.",
+    "pending": "Do zapisania: {{count}} kursów (zapisują się same przy starcie aplikacji albo przyciskiem).",
+    "upToDate": "Kursy są aktualne.",
+    "cpiFetched": "Inflacja GUS pobrana {{date}}.",
+    "hint": "Serię i datę zakupu można poprawić ręcznie. Data zakupu jest brana z transakcji kupna; każdy dzień zakupu musi być osobnym aktywem."
   }
 }

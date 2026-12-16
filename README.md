@@ -68,7 +68,8 @@ last stored one, up to today or the day before maturity. A notification tells yo
 were saved, and whether a COI coupon is due or something needs your attention.
 
 **The addon page** (_Treasury bonds_ in the sidebar) lists every bond with its series, purchase
-day, maturity, last quote and status. There you can:
+day, maturity, quantity, last price and status; the last refresh and the GUS download time are
+shown under the table. There you can:
 
 - correct the series or purchase day, or turn an asset off;
 - **Refresh quotes** now (this also downloads inflation from GUS again);

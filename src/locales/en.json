@@ -2,10 +2,10 @@
   "addon": {
     "title": "Treasury bonds",
     "quotesSaved": "Quotes saved: {{count}}",
-    "couponsPending": "COI coupons to record: {{count}} (details on the addon page)"
+    "couponsPending": "COI coupons to record: {{count}} (details on the addon page)",
+    "error": "Error"
   },
   "page": {
-    "intro": "Daily value of each bond with accrued interest, saved as a manual (MANUAL) quote.",
     "check": "Check stored quotes",
     "refresh": "Refresh quotes",
     "loading": "Loading…",
@@ -13,10 +13,8 @@
     "checking": "Checking…",
     "fixing": "Correcting…",
     "saving": "Saving…",
-    "lastRun": "Last save: {{date}}, quotes: {{count}}.",
-    "pending": "To save: {{count}} quotes (saved automatically when the app starts, or with the button).",
-    "upToDate": "Quotes are up to date.",
-    "cpiFetched": "GUS inflation downloaded {{date}}."
+    "subtitle": "Daily value with accrued interest, saved as manual quotes.",
+    "problems": "Problems"
   },
   "check": {
     "mismatches": "Differences in stored quotes: {{count}}",
@@ -26,14 +24,9 @@
   },
   "positions": {
     "empty": "No bonds found. The addon recognises the series from the asset name or symbol (e.g. “EDO0336”, “COI-240330”), or assets of the bond type.",
-    "title": "Positions",
-    "description": "Series and purchase day can be corrected by hand. The purchase day is taken from the buy transaction; each purchase day must be a separate asset.",
-    "asset": "Asset",
-    "quantity": "Quantity",
     "series": "Series",
     "purchase": "Purchase day",
     "maturity": "Maturity",
-    "lastQuote": "Last quote",
     "status": "Status",
     "disabled": "off",
     "differences": "differences: {{count}}",
@@ -66,5 +59,18 @@
     "purchaseOutsideSeries": "Purchase day {{purchase}} is outside the sale month of series {{series}}.",
     "missingCpi": "{{symbol}}: no GUS inflation for {{month}}, enter it by hand.",
     "gusUnreadable": "GUS: could not read the inflation file"
+  },
+  "table": {
+    "asset": "Asset",
+    "quantity": "Quantity",
+    "price": "Price",
+    "date": "Price date"
+  },
+  "meta": {
+    "lastRun": "Last refresh: {{date}}, quotes saved: {{count}}.",
+    "pending": "To save: {{count}} quotes (saved automatically when the app starts, or with the button).",
+    "upToDate": "Quotes are up to date.",
+    "cpiFetched": "GUS inflation downloaded {{date}}.",
+    "hint": "Series and purchase day can be corrected by hand. The purchase day is taken from the buy transaction; each purchase day must be a separate asset."
   }
 }

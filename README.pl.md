@@ -67,7 +67,8 @@ zapisanego, do dziś albo do dnia przed wykupem. Powiadomienie mówi, ile kursó
 jest kupon COI do zapisania albo coś wymaga uwagi.
 
 **Strona dodatku** (_Obligacje skarbowe_ w pasku bocznym) pokazuje każdą obligację z serią, datą
-zakupu, wykupem, ostatnim kursem i statusem. Można tam:
+zakupu, wykupem, ilością, ostatnią ceną i statusem; czas ostatniego odświeżenia i pobrania danych
+GUS jest pod tabelą. Można tam:
 
 - poprawić serię lub datę zakupu albo wyłączyć aktywo;
 - **Odśwież kursy** od razu (pobiera też ponownie inflację z GUS);

@@ -11,20 +11,18 @@ import {
   CardHeader,
   CardTitle,
   Input,
-  Page,
-  PageContent,
-  PageHeader,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-  TickerAvatar,
 } from "@wealthfolio/ui";
 import { useCallback, useEffect, useState } from "react";
+import { AddonPage, AssetCell, EmptyCard, errorText, MessagesAlert, PageMeta, TableCard } from "../components/layout";
 import { parseSeries } from "../lib/bond";
 import { percentToBp } from "../lib/cpi";
+import { today } from "../lib/dates";
 import { formatDateTime, formatDay, formatMoney, formatNumber, t, useI18n } from "../lib/i18n";
 import { loadLastRun, loadSettings, saveSettings, type LastRun, type Settings } from "../lib/store";
 import {
@@ -63,11 +61,11 @@ export function BondsPage({ ctx }: { ctx: AddonContext }) {
         const lastRun = await loadLastRun(api.storage);
         setState({ ...out, lastRun });
         if (!options.dryRun && out.result.written) {
-          api.toast.success(t("addon.quotesSaved", { count: out.result.written }));
+          api.toast.success(`${t("addon.title")}: ${t("addon.quotesSaved", { count: out.result.written })}`);
         }
         return out;
       } catch (e) {
-        setError(e instanceof Error ? e.message : String(e));
+        setError(errorText(e));
         return null;
       } finally {
         setBusy(null);
@@ -105,14 +103,13 @@ export function BondsPage({ ctx }: { ctx: AddonContext }) {
     await check();
   };
 
+  const errorAlert = error && <MessagesAlert title={t("addon.error")} messages={[error]} />;
+
   if (!state) {
     return (
-      <Page>
-        <PageHeader heading={t("addon.title")} />
-        <PageContent>
-          {error ? <ErrorAlert text={error} /> : <p className="text-muted-foreground">{busy}</p>}
-        </PageContent>
-      </Page>
+      <AddonPage title={t("addon.title")} subtitle={t("page.subtitle")}>
+        {errorAlert || <p className="text-sm text-muted-foreground">{busy}</p>}
+      </AddonPage>
     );
   }
 
@@ -120,229 +117,192 @@ export function BondsPage({ ctx }: { ctx: AddonContext }) {
   const mismatchCount = Object.values(checks).reduce((sum, list) => sum + list.length, 0);
 
   return (
-    <Page>
-      <PageHeader
-        heading={t("addon.title")}
-        text={t("page.intro")}
-        actions={
-          <div className="flex gap-2">
-            <Button variant="outline" disabled={!!busy} onClick={() => void check()}>
-              {t("page.check")}
+    <AddonPage
+      title={t("addon.title")}
+      subtitle={t("page.subtitle")}
+      actions={
+        <>
+          <Button variant="outline" disabled={!!busy} onClick={() => void check()}>
+            {t("page.check")}
+          </Button>
+          <Button disabled={!!busy} onClick={() => void run(t("page.saving"), { forceCpi: true })}>
+            {busy ?? t("page.refresh")}
+          </Button>
+        </>
+      }
+    >
+      {errorAlert}
+      <MessagesAlert title={t("page.problems")} messages={state.result?.errors ?? []} />
+
+      {mismatchCount > 0 && (
+        <Alert variant="warning">
+          <AlertTitle>{t("check.mismatches", { count: mismatchCount })}</AlertTitle>
+          <AlertDescription>
+            <ul className="mt-2 text-sm">
+              {Object.entries(checks).flatMap(([assetId, list]) =>
+                list.slice(0, 5).map((m) => (
+                  <li key={assetId + m.day}>
+                    {t("check.mismatch", {
+                      symbol: state.positions.find((p) => p.assetId === assetId)?.symbol ?? "",
+                      day: formatDay(m.day),
+                      stored: price(m.stored),
+                      expected: m.expected === null ? "—" : price(m.expected),
+                    })}
+                  </li>
+                )),
+              )}
+            </ul>
+            <Button className="mt-3" size="sm" disabled={!!busy} onClick={() => void fixMismatches()}>
+              {t("check.overwrite")}
             </Button>
-            <Button disabled={!!busy} onClick={() => void run(t("page.saving"), { forceCpi: true })}>
-              {busy ?? t("page.refresh")}
-            </Button>
-          </div>
-        }
+          </AlertDescription>
+        </Alert>
+      )}
+      {Object.keys(checks).length > 0 && mismatchCount === 0 && (
+        <Alert variant="success">
+          <AlertTitle>{t("check.allMatch")}</AlertTitle>
+        </Alert>
+      )}
+
+      <CouponsCard
+        coupons={state.result?.coupons ?? []}
+        onAcknowledge={(key) => updateSettings((s) => void s.acknowledgedCoupons.push(key))}
       />
-      <PageContent className="space-y-6">
-        {error && <ErrorAlert text={error} />}
+      <MissingCpiCard months={state.result?.missingCpi ?? []} settings={state.settings} onChange={updateSettings} />
+      <UnknownSeriesCard positions={state.positions} onChange={updateSettings} />
 
-        <p className="text-sm text-muted-foreground">
-          {[
-            state.lastRun &&
-              t("page.lastRun", { date: formatDateTime(state.lastRun.at), count: state.lastRun.written }),
-            pending ? t("page.pending", { count: pending }) : t("page.upToDate"),
-            state.cpiFetchedAt && t("page.cpiFetched", { date: formatDateTime(state.cpiFetchedAt) }),
-          ]
-            .filter(Boolean)
-            .join(" ")}
-        </p>
+      <PositionsTable
+        positions={state.positions}
+        checks={checks}
+        onChange={updateSettings}
+        onOpen={(assetId) => void api.navigation.navigate(`/holdings/${encodeURIComponent(assetId)}`)}
+      />
 
-        {state.result?.errors.map((text) => (
-          <ErrorAlert key={text} text={text} />
-        ))}
-
-        <PositionsTable
-          state={state}
-          checks={checks}
-          onChange={updateSettings}
-          onOpen={(assetId) => void api.navigation.navigate(`/holdings/${encodeURIComponent(assetId)}`)}
-        />
-
-        {mismatchCount > 0 && (
-          <Alert variant="warning">
-            <AlertTitle>{t("check.mismatches", { count: mismatchCount })}</AlertTitle>
-            <AlertDescription>
-              <ul className="mt-2 text-sm">
-                {Object.entries(checks).flatMap(([assetId, list]) =>
-                  list.slice(0, 5).map((m) => (
-                    <li key={assetId + m.day}>
-                      {t("check.mismatch", {
-                        symbol: state.positions.find((p) => p.assetId === assetId)?.symbol ?? "",
-                        day: formatDay(m.day),
-                        stored: price(m.stored),
-                        expected: m.expected === null ? "—" : price(m.expected),
-                      })}
-                    </li>
-                  )),
-                )}
-              </ul>
-              <Button className="mt-3" size="sm" disabled={!!busy} onClick={() => void fixMismatches()}>
-                {t("check.overwrite")}
-              </Button>
-            </AlertDescription>
-          </Alert>
-        )}
-        {Object.keys(checks).length > 0 && mismatchCount === 0 && (
-          <Alert variant="success">
-            <AlertTitle>{t("check.allMatch")}</AlertTitle>
-          </Alert>
-        )}
-
-        <CouponsCard
-          coupons={state.result?.coupons ?? []}
-          onAcknowledge={(key) => updateSettings((s) => void s.acknowledgedCoupons.push(key))}
-        />
-        <MissingCpiCard months={state.result?.missingCpi ?? []} settings={state.settings} onChange={updateSettings} />
-        <UnknownSeriesCard positions={state.positions} onChange={updateSettings} />
-      </PageContent>
-    </Page>
-  );
-}
-
-function ErrorAlert({ text }: { text: string }) {
-  return (
-    <Alert variant="destructive">
-      <AlertDescription>{text}</AlertDescription>
-    </Alert>
+      <PageMeta
+        lines={[
+          state.lastRun && t("meta.lastRun", { date: formatDateTime(state.lastRun.at), count: state.lastRun.written }),
+          pending ? t("meta.pending", { count: pending }) : t("meta.upToDate"),
+          state.cpiFetchedAt && t("meta.cpiFetched", { date: formatDateTime(state.cpiFetchedAt) }),
+          state.positions.length > 0 && t("meta.hint"),
+        ]}
+      />
+    </AddonPage>
   );
 }
 
 function PositionsTable({
-  state,
+  positions,
   checks,
   onChange,
   onOpen,
 }: {
-  state: State;
+  positions: BondPosition[];
   checks: Record<string, Mismatch[]>;
   onChange: (change: (s: Settings) => void) => Promise<void>;
   onOpen: (assetId: string) => void;
 }) {
-  if (!state.positions.length) {
-    return (
-      <Card>
-        <CardContent className="p-6 text-muted-foreground">{t("positions.empty")}</CardContent>
-      </Card>
-    );
-  }
+  if (!positions.length) return <EmptyCard text={t("positions.empty")} />;
+  const day = today();
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("positions.title")}</CardTitle>
-        <CardDescription>{t("positions.description")}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("positions.asset")}</TableHead>
-              <TableHead className="text-right">{t("positions.quantity")}</TableHead>
-              <TableHead>{t("positions.series")}</TableHead>
-              <TableHead>{t("positions.purchase")}</TableHead>
-              <TableHead>{t("positions.maturity")}</TableHead>
-              <TableHead>{t("positions.lastQuote")}</TableHead>
-              <TableHead>{t("positions.status")}</TableHead>
-              <TableHead />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {state.positions.map((p) => {
-              const mismatches = checks[p.assetId]?.length ?? 0;
-              return (
-                <TableRow key={p.assetId}>
-                  <TableCell>
-                    <div className="-m-1 flex cursor-pointer items-center p-1" onClick={() => onOpen(p.assetId)}>
-                      <TickerAvatar
-                        symbol={p.symbol}
-                        exchangeMic={p.exchangeMic}
-                        instrumentType={p.instrumentType}
-                        className="me-2 h-8 w-8"
-                      />
-                      <div className="flex flex-col">
-                        <span className="font-semibold">{p.symbol}</span>
-                        <span className="line-clamp-1 text-xs text-muted-foreground">{p.name}</span>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">{formatNumber(p.quantity)}</TableCell>
-                  <TableCell>
-                    <Input
-                      key={`series-${p.series ?? ""}`}
-                      className="h-8 w-28 uppercase"
-                      defaultValue={p.series ?? ""}
-                      placeholder="EDO0336"
-                      onBlur={(e) => {
-                        const value = e.target.value.trim().toUpperCase();
-                        if (value === (p.series ?? "")) return;
-                        if (value && !parseSeries(value)) return;
-                        void onChange((s) => {
-                          s.assets[p.assetId] = { ...s.assets[p.assetId], series: value || undefined };
-                        });
-                      }}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Input
-                      key={`purchase-${p.purchase ?? ""}`}
-                      type="date"
-                      className="h-8 w-36"
-                      defaultValue={p.purchase ?? ""}
-                      onBlur={(e) => {
-                        const value = e.target.value;
-                        if (value === (p.purchase ?? "")) return;
-                        void onChange((s) => {
-                          s.assets[p.assetId] = { ...s.assets[p.assetId], purchase: value || undefined };
-                        });
-                      }}
-                    />
-                  </TableCell>
-                  <TableCell>{p.bond ? formatDay(p.bond.maturity) : "—"}</TableCell>
-                  <TableCell>
-                    {p.lastManual ? (
-                      <>
-                        {formatDay(p.lastManual)}
-                        <div className="text-xs text-muted-foreground">
-                          {p.lastManualPrice !== undefined ? price(p.lastManualPrice) : ""}
-                        </div>
-                      </>
-                    ) : (
-                      "—"
-                    )}
-                  </TableCell>
-                  <TableCell className="max-w-64">
-                    {p.disabled ? (
-                      <Badge variant="secondary">{t("positions.disabled")}</Badge>
-                    ) : p.problem ? (
-                      <span className="text-xs text-destructive">{p.problem}</span>
-                    ) : (
-                      <Badge variant={mismatches ? "warning-subtle" : "success-subtle"}>
-                        {mismatches ? t("positions.differences", { count: mismatches }) : t("positions.ok")}
-                      </Badge>
-                    )}
-                    {p.warning && <div className="mt-1 text-xs text-muted-foreground">{p.warning}</div>}
-                  </TableCell>
-                  <TableCell>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() =>
-                        void onChange((s) => {
-                          s.assets[p.assetId] = { ...s.assets[p.assetId], disabled: !p.disabled };
-                        })
-                      }
-                    >
-                      {p.disabled ? t("positions.enable") : t("positions.disable")}
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
+    <TableCard>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t("table.asset")}</TableHead>
+            <TableHead>{t("positions.series")}</TableHead>
+            <TableHead>{t("positions.purchase")}</TableHead>
+            <TableHead>{t("positions.maturity")}</TableHead>
+            <TableHead className="text-end">{t("table.quantity")}</TableHead>
+            <TableHead className="text-end">{t("table.price")}</TableHead>
+            <TableHead className="text-end">{t("table.date")}</TableHead>
+            <TableHead>{t("positions.status")}</TableHead>
+            <TableHead />
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {positions.map((p) => {
+            const mismatches = checks[p.assetId]?.length ?? 0;
+            return (
+              <TableRow key={p.assetId}>
+                <TableCell>
+                  <AssetCell
+                    symbol={p.symbol}
+                    name={p.name}
+                    instrumentType={p.instrumentType}
+                    exchangeMic={p.exchangeMic}
+                    onOpen={() => onOpen(p.assetId)}
+                  />
+                </TableCell>
+                <TableCell>
+                  <Input
+                    key={`series-${p.series ?? ""}`}
+                    className="h-8 w-28 uppercase"
+                    defaultValue={p.series ?? ""}
+                    placeholder="EDO0336"
+                    onBlur={(e) => {
+                      const value = e.target.value.trim().toUpperCase();
+                      if (value === (p.series ?? "")) return;
+                      if (value && !parseSeries(value)) return;
+                      void onChange((s) => {
+                        s.assets[p.assetId] = { ...s.assets[p.assetId], series: value || undefined };
+                      });
+                    }}
+                  />
+                </TableCell>
+                <TableCell>
+                  <Input
+                    key={`purchase-${p.purchase ?? ""}`}
+                    type="date"
+                    className="h-8 w-36"
+                    defaultValue={p.purchase ?? ""}
+                    onBlur={(e) => {
+                      const value = e.target.value;
+                      if (value === (p.purchase ?? "")) return;
+                      void onChange((s) => {
+                        s.assets[p.assetId] = { ...s.assets[p.assetId], purchase: value || undefined };
+                      });
+                    }}
+                  />
+                </TableCell>
+                <TableCell className="tabular-nums">{p.bond ? formatDay(p.bond.maturity) : "—"}</TableCell>
+                <TableCell className="text-end tabular-nums">{formatNumber(p.quantity)}</TableCell>
+                <TableCell className="text-end font-medium tabular-nums">
+                  {p.lastManualPrice !== undefined ? formatMoney(p.lastManualPrice, p.currency) : "—"}
+                </TableCell>
+                <TableCell className={`text-end tabular-nums ${p.lastManual === day ? "" : "text-muted-foreground"}`}>
+                  {p.lastManual ? formatDay(p.lastManual) : "—"}
+                </TableCell>
+                <TableCell className="max-w-64">
+                  {p.disabled ? (
+                    <Badge variant="secondary">{t("positions.disabled")}</Badge>
+                  ) : p.problem ? (
+                    <span className="text-xs text-destructive">{p.problem}</span>
+                  ) : (
+                    <Badge variant={mismatches ? "warning-subtle" : "success-subtle"}>
+                      {mismatches ? t("positions.differences", { count: mismatches }) : t("positions.ok")}
+                    </Badge>
+                  )}
+                  {p.warning && <div className="mt-1 text-xs text-muted-foreground">{p.warning}</div>}
+                </TableCell>
+                <TableCell>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      void onChange((s) => {
+                        s.assets[p.assetId] = { ...s.assets[p.assetId], disabled: !p.disabled };
+                      })
+                    }
+                  >
+                    {p.disabled ? t("positions.enable") : t("positions.disable")}
+                  </Button>
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </TableCard>
   );
 }
 
