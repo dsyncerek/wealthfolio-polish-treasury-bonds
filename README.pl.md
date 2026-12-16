@@ -77,6 +77,24 @@ GUS jest pod tabelą. Można tam:
 - dopisać serię nowszą niż tabela w dodatku (stopa 1. roku i marża z listu emisyjnego);
 - oznaczyć kupony COI jako zapisane.
 
+## Zapisywanie kuponów i wykupu
+
+Dodatek zapisuje tylko ceny. Zdarzenia, przy których płyną pieniądze, zapisz sam, z kwotami z
+potwierdzenia banku:
+
+- **Kapitalizacja** (EDO, ROS, ROD, TOS): bez wpisu, rośnie cena.
+- **Kupon COI:** operacja _Odsetki_ (Interest) na aktywie obligacji, z datą rocznicy zakupu. Bez
+  niej wynik na COI spada w każdą rocznicę, bo cena wraca do 100 zł. Dodatek przypomina o kuponie,
+  a na jego stronie można oznaczyć kupon jako zapisany.
+- **Wykup w terminie:** _Sprzedaż_ (Sell) całej ilości po wartości wykupu brutto za sztukę (COI:
+  100 zł, ostatni kupon jako _Odsetki_). Pobrany 19% podatek zapisz jako _Podatek_ (Tax) albo
+  wpisuj kwoty netto, zależnie od tego, jak prowadzisz konto. Gdy ilość spadnie do 0, dodatek
+  przestaje zapisywać kursy tego aktywa.
+- **Wcześniejszy wykup:** jak wyżej, z opłatą za przedterminowy wykup w polu opłaty sprzedaży.
+- **Zamiana** na nową serię: _Sprzedaż_ starej serii i _Kupno_ (Buy) nowej po cenie zamiany
+  (np. 99,90 zł) tego samego dnia. Nowa seria to nowe aktywo; dodatek akceptuje zakup w ramach
+  zamiany w miesiącu przed miesiącem sprzedaży serii.
+
 ## Jak liczona jest cena
 
 Zasady są zgodne z listami emisyjnymi z

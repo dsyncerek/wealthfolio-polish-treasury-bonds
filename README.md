@@ -78,6 +78,24 @@ shown under the table. There you can:
 - add a series newer than the bundled table (first-year rate and margin from its issue letter);
 - mark COI coupons as recorded.
 
+## Recording coupons and redemptions
+
+The addon only writes prices. Record events that move money yourself, with the amounts from your
+bank's confirmation:
+
+- **Capitalisation** (EDO, ROS, ROD, TOS): nothing to record, the price grows.
+- **COI coupon:** an _Interest_ activity on the bond asset, dated on the purchase anniversary.
+  Without it your COI return drops at every anniversary, because the price returns to 100 PLN.
+  The addon reminds you, and you can mark the coupon as recorded on its page.
+- **Redemption at maturity:** _Sell_ the whole quantity at the gross redemption value per bond
+  (COI: 100 PLN, with the last coupon recorded as _Interest_). Record the 19% tax withheld as a
+  _Tax_ activity, or enter net amounts, whichever way you keep your accounts. Once the quantity
+  is 0, the addon stops writing quotes for the asset.
+- **Early redemption:** as above, with the early-redemption fee in the _Sell_ fee.
+- **Conversion** (zamiana) into a new series: _Sell_ the old series and _Buy_ the new one at the
+  conversion price (e.g. 99.90 PLN) on the same day. The new series is a new asset; the addon
+  accepts a conversion bought in the month before the series' sale month.
+
 ## How the price is calculated
 
 The rules follow the issue letters published at
