@@ -56,7 +56,8 @@ can share one asset.
 2. Set the asset currency to **PLN** and its pricing to **manual**, so Wealthfolio does not look
    for a market price elsewhere.
 3. Record the purchase as a **Buy** of _n_ bonds at **100 PLN**. The purchase day is read from
-   that transaction.
+   that transaction. In accounts not tracked by transactions, put the day in the name or symbol
+   (as above) or enter it on the addon page.
 
 If the series cannot be recognised, set it on the addon page. Assets that Wealthfolio classifies
 as bonds are listed there even without a recognisable name.
@@ -66,6 +67,10 @@ as bonds are listed there even without a recognisable name.
 **At startup** (5 seconds after Wealthfolio opens) the addon writes the quotes missing since the
 last stored one, up to today or the day before maturity. A notification tells you how many quotes
 were saved, and whether a COI coupon is due or something needs your attention.
+
+No quotes are written for assets in a currency other than PLN, or when the detected purchase day
+does not fit the sale month of the series. In the second case, enter the purchase day on the addon
+page to start pricing.
 
 **The addon page** (_Treasury bonds_ in the sidebar) lists every bond with its series, purchase
 day, maturity, quantity, last price and status; the last refresh and the GUS download time are
@@ -156,6 +161,8 @@ the addon shows English, and switches to Polish once Wealthfolio offers it.
 | _Several purchase days_        | Split the asset: one asset per purchase day.                   |
 | _Series not recognised_        | Enter the series on the addon page, e.g. `EDO0336`.            |
 | _No purchase day_              | Record a Buy, or enter the purchase day on the addon page.     |
+| _Purchase day … does not fit_  | Enter the purchase day on the addon page.                      |
+| _The asset is in …, not PLN_   | Create the bond as an asset in PLN, or turn this one off.      |
 | _Unknown series_               | Add its first-year rate and margin under _New series_.         |
 | _No GUS inflation for YYYY-MM_ | GUS has not published it yet: enter it by hand, or wait a day. |
 | _GUS: HTTP …_                  | stat.gov.pl was unreachable. The next start tries again.       |

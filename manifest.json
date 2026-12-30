@@ -1,8 +1,8 @@
 {
   "id": "polish-treasury-bonds",
   "name": "Polish Treasury Bonds",
-  "version": "1.2.0",
-  "description": "Daily prices of Polish retail treasury bonds (EDO, COI, ROS, ROD, TOS) with accrued interest, calculated from the issue terms and GUS inflation",
+  "version": "1.3.0",
+  "description": "Daily prices of Polish retail treasury bonds (EDO, COI, ROS, ROD, TOS) with accrued interest, calculated from the issue terms and GUS inflation. Prices update automatically at startup.",
   "author": "dsyncerek",
   "main": "dist/addon.js",
   "sdkVersion": "3.13.1",
@@ -26,7 +26,7 @@
     },
     {
       "category": "portfolio",
-      "functions": ["getHoldings"],
+      "functions": ["getHoldings", "getHolding"],
       "purpose": "Read bond positions and their purchase dates (lots)"
     },
     {

@@ -57,6 +57,8 @@
     "noPurchase": "Brak daty zakupu. Wpisz ją ręcznie.",
     "unknownSeries": "Nieznana seria {{series}}. Dopisz stopę 1. roku i marżę z listu emisyjnego.",
     "purchaseOutsideSeries": "Data zakupu {{purchase}} nie pasuje do miesiąca sprzedaży serii {{series}}.",
+    "purchaseUnconfirmed": "Data zakupu {{purchase}} nie pasuje do miesiąca sprzedaży serii {{series}}, więc kursy się nie zapisują. Wpisz datę zakupu ręcznie.",
+    "wrongCurrency": "Aktywo jest w {{currency}}, a nie w PLN, więc kursy się nie zapisują.",
     "missingCpi": "{{symbol}}: brak inflacji GUS za {{month}} — wpisz ją ręcznie.",
     "gusUnreadable": "GUS: nie udało się odczytać pliku z inflacją"
   },

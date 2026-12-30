@@ -30,8 +30,12 @@ export interface BondPosition {
   currency: string;
   quantity: number;
   accounts: string[];
+  /** Accounts holding the asset, used to read its lots. */
+  accountIds: string[];
   /** Distinct acquisition days of the open lots. */
   lotDays: Day[];
+  /** Some account gave no lots (it is not tracked by transactions), so `lotDays` may be incomplete. */
+  lotsIncomplete: boolean;
   disabled: boolean;
   series?: string;
   seriesFromSettings: boolean;
@@ -63,6 +67,9 @@ export interface SyncResult {
   coupons: CouponNotice[];
   missingCpi: MonthKey[];
 }
+
+/** Prices are calculated in PLN; assets in any other currency are never written. */
+const BOND_CURRENCY = "PLN";
 
 const CPI_MAX_AGE_MS = 12 * 3_600_000;
 
@@ -138,10 +145,12 @@ export async function scanPositions(api: Api, settings: Settings, cpi: CpiSource
           name: instrument.name ?? "",
           instrumentType: (instrument as { instrumentType?: string | null }).instrumentType ?? "BOND",
           exchangeMic: (instrument as { exchangeMic?: string | null }).exchangeMic ?? null,
-          currency: instrument.currency || holding.localCurrency || "PLN",
+          currency: instrument.currency || holding.localCurrency,
           quantity: 0,
           accounts: [],
+          accountIds: [],
           lotDays: [],
+          lotsIncomplete: false,
           disabled: false,
           seriesFromSettings: false,
           manualCount: 0,
@@ -150,14 +159,7 @@ export async function scanPositions(api: Api, settings: Settings, cpi: CpiSource
       }
       position.quantity += holding.quantity;
       position.accounts.push(account.name);
-      for (const lot of holding.lots ?? []) {
-        const day = toDay(lot.acquisitionDate);
-        if (day && !position.lotDays.includes(day)) position.lotDays.push(day);
-      }
-      if (!holding.lots?.length) {
-        const day = toDay(holding.openDate ?? null);
-        if (day && !position.lotDays.includes(day)) position.lotDays.push(day);
-      }
+      position.accountIds.push(account.id);
     }
   }
 
@@ -170,11 +172,14 @@ export async function scanPositions(api: Api, settings: Settings, cpi: CpiSource
       const profile = await api.assets.getProfile(position.assetId).catch(() => null);
       if (profile?.instrumentType !== "BOND") continue;
     }
-    position.lotDays.sort();
+    if (!own.purchase) await loadLotDays(api, position);
     position.disabled = Boolean(own.disabled);
     position.series = own.series ?? detected?.series;
     position.seriesFromSettings = Boolean(own.series);
     resolvePurchase(position, own.purchase, detected?.day);
+    if (position.currency !== BOND_CURRENCY) {
+      position.problem = t("problems.wrongCurrency", { currency: position.currency });
+    }
     attachBond(position, settings, cpi);
     positions.push(position);
   }
@@ -198,33 +203,49 @@ export async function scanPositions(api: Api, settings: Settings, cpi: CpiSource
   return positions.sort((a, b) => a.symbol.localeCompare(b.symbol));
 }
 
+/**
+ * Reads the acquisition days of the open lots. Only `getHolding` returns lots; `getHoldings` leaves
+ * them out. A holding's `openDate` is deliberately not used: it is one date for the whole position
+ * and need not be the purchase day.
+ */
+async function loadLotDays(api: Api, position: BondPosition) {
+  for (const accountId of position.accountIds) {
+    const lots = (await api.portfolio.getHolding(accountId, position.assetId))?.lots ?? [];
+    if (!lots.length) position.lotsIncomplete = true;
+    for (const lot of lots) {
+      const day = toDay(lot.acquisitionDate);
+      if (!day) position.lotsIncomplete = true;
+      else if (!position.lotDays.includes(day)) position.lotDays.push(day);
+    }
+  }
+  position.lotDays.sort();
+}
+
+/** Works out the purchase day: user setting, then lots, then the day written in the name or symbol. */
 function resolvePurchase(position: BondPosition, fromSettings: Day | undefined, symbolDay: number | undefined) {
   if (fromSettings) {
     position.purchase = fromSettings;
     position.purchaseSource = "settings";
     return;
   }
-  if (position.lotDays.length > 1) {
-    position.problem = t("problems.multiplePurchases", { days: position.lotDays.join(", ") });
-    return;
-  }
-  if (position.lotDays.length === 1) {
+  if (position.lotDays.length === 1 && !position.lotsIncomplete) {
     position.purchase = position.lotDays[0];
     position.purchaseSource = "lots";
     return;
   }
   const inName = detectDateInText(position.name);
-  if (inName) {
-    position.purchase = inName;
-    position.purchaseSource = "name";
+  const inSymbol = position.series && symbolDay ? purchaseFromSeriesDay(position.series, symbolDay) : null;
+  const written = inName ?? inSymbol;
+  // Lots known only for some accounts must agree with the day written in the name or symbol.
+  const days = [...position.lotDays];
+  if (written && position.lotsIncomplete && !days.includes(written)) days.push(written);
+  if (days.length > 1) {
+    position.problem = t("problems.multiplePurchases", { days: days.sort().join(", ") });
     return;
   }
-  if (position.series && symbolDay) {
-    const day = purchaseFromSeriesDay(position.series, symbolDay);
-    if (day) {
-      position.purchase = day;
-      position.purchaseSource = "symbol";
-    }
+  if (written) {
+    position.purchase = written;
+    position.purchaseSource = inName ? "name" : "symbol";
   }
 }
 
@@ -238,13 +259,22 @@ function attachBond(position: BondPosition, settings: Settings, cpi: CpiSource) 
     position.problem = t("problems.noPurchase");
     return;
   }
+  const matches = purchaseMatchesSeries(position.series, position.purchase);
+  if (!matches && position.purchaseSource !== "settings") {
+    // A detected day that does not fit the series would give wrong prices, so wait for the user.
+    // Clearing it leaves the field empty on the addon page, where the same day can still be confirmed.
+    position.problem = t("problems.purchaseUnconfirmed", { purchase: position.purchase, series: position.series });
+    position.purchase = undefined;
+    position.purchaseSource = undefined;
+    return;
+  }
   const terms = seriesTerms(settings, position.series);
   if (!terms) {
     position.problem = t("problems.unknownSeries", { series: position.series });
     position.unknownSeries = true;
     return;
   }
-  if (!purchaseMatchesSeries(position.series, position.purchase)) {
+  if (!matches) {
     position.warning = t("problems.purchaseOutsideSeries", { purchase: position.purchase, series: position.series });
   }
   position.bond = new Bond(position.series, position.purchase, terms, cpi.lookup);
@@ -288,7 +318,12 @@ export async function syncPositions(
 
   for (const position of positions) {
     const bond = position.bond;
-    if (!bond || position.disabled) continue;
+    if (position.disabled) continue;
+    if (!bond) {
+      // A recognised bond that gets no quotes must not go unnoticed at startup.
+      if (position.series && position.problem) result.errors.push(`${position.symbol}: ${position.problem}`);
+      continue;
+    }
     const last = bond.maturity > end ? end : addDays(bond.maturity, -1);
     let start = options.from ? options.from : position.lastManual ? addDays(position.lastManual, 1) : bond.purchase;
     if (start < bond.purchase) start = bond.purchase;

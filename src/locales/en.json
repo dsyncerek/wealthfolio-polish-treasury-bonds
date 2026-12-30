@@ -57,6 +57,8 @@
     "noPurchase": "No purchase day. Enter it by hand.",
     "unknownSeries": "Unknown series {{series}}. Add the first-year rate and margin from the issue letter.",
     "purchaseOutsideSeries": "Purchase day {{purchase}} is outside the sale month of series {{series}}.",
+    "purchaseUnconfirmed": "Purchase day {{purchase}} does not fit the sale month of series {{series}}, so no quotes are saved. Enter the purchase day by hand.",
+    "wrongCurrency": "The asset is in {{currency}}, not PLN, so no quotes are saved.",
     "missingCpi": "{{symbol}}: no GUS inflation for {{month}}, enter it by hand.",
     "gusUnreadable": "GUS: could not read the inflation file"
   },

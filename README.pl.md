@@ -56,6 +56,8 @@ jednym aktywem.
 2. Ustaw walutę aktywa na **PLN** i wycenę na **ręczną**, żeby Wealthfolio nie szukało ceny
    rynkowej gdzie indziej.
 3. Zapisz zakup jako **kupno** _n_ obligacji po **100 zł**. Data zakupu jest brana z tej transakcji.
+   Na kontach prowadzonych bez transakcji podaj datę w nazwie lub symbolu (jak wyżej) albo wpisz ją
+   na stronie dodatku.
 
 Jeśli serii nie da się rozpoznać, ustaw ją na stronie dodatku. Aktywa, które Wealthfolio
 klasyfikuje jako obligacje, są tam widoczne także bez rozpoznawalnej nazwy.
@@ -65,6 +67,9 @@ klasyfikuje jako obligacje, są tam widoczne także bez rozpoznawalnej nazwy.
 **Przy starcie** (5 sekund po otwarciu Wealthfolio) dodatek zapisuje kursy brakujące od ostatniego
 zapisanego, do dziś albo do dnia przed wykupem. Powiadomienie mówi, ile kursów zapisano, i czy
 jest kupon COI do zapisania albo coś wymaga uwagi.
+
+Kursy nie są zapisywane dla aktywów w walucie innej niż PLN ani wtedy, gdy rozpoznana data zakupu
+nie pasuje do miesiąca sprzedaży serii. W tym drugim przypadku wpisz datę zakupu na stronie dodatku.
 
 **Strona dodatku** (_Obligacje skarbowe_ w pasku bocznym) pokazuje każdą obligację z serią, datą
 zakupu, wykupem, ilością, ostatnią ceną i statusem; czas ostatniego odświeżenia i pobrania danych
@@ -155,6 +160,8 @@ więc na razie dodatek jest po angielsku i przełączy się na polski, gdy Wealt
 | _Kilka dat zakupu_             | Rozdziel aktywo: jedno aktywo na dzień zakupu.                    |
 | _Nie rozpoznano serii_         | Wpisz serię na stronie dodatku, np. `EDO0336`.                    |
 | _Brak daty zakupu_             | Zapisz kupno albo wpisz datę zakupu na stronie dodatku.           |
+| _Data zakupu … nie pasuje_     | Wpisz datę zakupu na stronie dodatku.                             |
+| _Aktywo jest w …, a nie w PLN_ | Utwórz obligację jako aktywo w PLN albo wyłącz to aktywo.         |
 | _Nieznana seria_               | Dopisz stopę 1. roku i marżę w sekcji _Nowe serie_.               |
 | _Brak inflacji GUS za RRRR-MM_ | GUS jeszcze jej nie podał: wpisz ręcznie albo poczekaj dzień.     |
 | _GUS: HTTP …_                  | stat.gov.pl nie odpowiadał. Przy następnym starcie spróbuje znów. |
